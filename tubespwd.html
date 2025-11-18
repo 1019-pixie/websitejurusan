@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SATU UNTAN - Sistem Terintegrasi</title>
+  <style>
+    /* === 1. Reset & Variabel Global (Tema Dark Mode - Grey/Blue) === */
+    :root {
+      --color-primary: #34495e;
+      --color-primary-dark: #2c3e50;
+      --color-accent: #3498db;
+      --color-accent-dark: #2980b9;
+      --color-bg: #2c3e50;
+      --color-surface: #34495e;
+      --color-text-primary: #ecf0f1;
+      --color-text-light: #ffffff;
+      --color-danger: #e74c3c;
+      --color-success: #27ae60;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--color-primary);
+      color: var(--color-text-light);
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      z-index: 100;
+    }
+
+    header img { height: 40px; margin-right: 15px; }
+    header h1 { margin: 0; font-size: 1.5rem; color: var(--color-accent); }
+
+    .container { display: flex; flex: 1; min-height: calc(100vh - 75px - 61px); }
+
+    nav {
+      width: 250px;
+      background: var(--color-primary);
+      padding: 20px;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      color: var(--color-text-light);
+      overflow-y: auto;
+    }
+
+    .nav-menus { flex-shrink: 0; }
+
+    nav h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--color-text-light);
+      opacity: 0.6;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 5px;
+    }
+
+    nav ul { list-style: none; padding: 0; }
+    nav ul li { margin-bottom: 5px; }
+    nav ul li a {
+      text-decoration: none;
+      color: var(--color-text-light);
+      font-weight: 500;
+      transition: all 0.3s;
+      cursor: pointer;
+      display: block;
+      padding: 12px 15px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    nav ul li a:hover { background: var(--color-primary-dark); color: var(--color-surface); }
+    nav ul li a.active { color: var(--color-text-light); background: var(--color-accent); font-weight: 700; }
+
+    .sidebar-contact-box {
+      background: var(--color-primary-dark);
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+    .sidebar-contact-box h3 { font-size: 1rem; color: var(--color-accent); text-align:center; margin-top:0; }
+    .sidebar-contact-box .form-group label { font-size: 0.8rem; color: var(--color-bg); opacity: 0.8; }
+    .sidebar-contact-box .form-group textarea {
+      background: var(--color-primary);
+      border: 1px solid var(--color-primary);
+      color: var(--color-text-light);
+      font-size: 0.9rem;
+      padding: 8px;
+      width: 100%;
+      border-radius: 5px;
+      margin-top: 5px;
+    }
+    .sidebar-contact-box .btn { width:100%; font-size:0.9rem; padding:10px; margin-top:10px; }
+
+    main { flex: 1; padding: 30px; overflow-y: auto; background: var(--color-bg); }
+    main h2 { margin-top: 0; font-size: 2rem; color: var(--color-text-primary); margin-bottom: 20px; border-bottom: 3px solid var(--color-accent); padding-bottom: 10px; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+
+    .card {
+      background: var(--color-surface);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s;
+    }
+    .card-clickable { cursor: pointer; }
+    .card-clickable:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); }
+
+    .card h3 { font-size: 1.2rem; color: var(--color-text-primary); margin-top: 0; margin-bottom: 10px; }
+    .card p { font-size: 0.95rem; line-height: 1.5; margin-bottom: 15px; color: var(--color-text-primary); opacity:0.9; }
+    .card .tag { display:inline-block; background: var(--color-bg); color: var(--color-text-primary); padding: 5px 10px; border-radius:20px; font-size:0.8rem; font-weight:600; margin-right:5px; margin-top:5px; }
+    .card img { width:100%; height:180px; object-fit:cover; border-radius:8px; margin-bottom:15px; }
+
+    .list-item { background: var(--color-surface); padding: 15px 20px; border-radius: 8px; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .list-item strong { color: var(--color-text-primary); }
+
+    .form-box { background: var(--color-surface); padding:25px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.05); margin-top:20px; }
+    .form-box h3 { margin-top:0; font-size:1.5rem; }
+    .form-group { margin-bottom:15px; }
+    .form-group label { font-size:0.9rem; font-weight:600; display:block; margin-bottom:5px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width:100%; padding:12px; margin-top:5px; border-radius:8px; border:1px solid var(--color-primary-dark); font-size:1rem; font-family:inherit; background:var(--color-bg); color:var(--color-text-primary);
+    }
+
+    .btn { padding:12px 20px; background:var(--color-accent); color:var(--color-text-light); border:none; border-radius:8px; font-size:1rem; font-weight:700; cursor:pointer; transition:all 0.3s; }
+    .btn:hover { background:var(--color-accent-dark); }
+    .btn-danger { background:var(--color-danger); color:var(--color-surface); }
+    .btn-danger:hover { background:#c0392b; }
+
+    #beranda-hero { background: var(--color-primary-dark); color: var(--color-text-light); padding:40px; border-radius:10px; margin-bottom:25px; }
+    #beranda-hero h1 { color: var(--color-accent); font-size:2.5rem; margin:0; }
+    .profile-card { display:flex; align-items:center; gap:20px; }
+    .profile-card img { width:100px; height:100px; border-radius:50%; object-fit:cover; }
+
+    footer { background: var(--color-primary); color: var(--color-text-light); text-align:center; padding:20px; font-size:0.9rem; }
+
+    .profile-layout { display:grid; grid-template-columns:1fr 2fr; gap:30px; }
+    .profile-card-display { text-align:center; background:var(--color-surface); padding:30px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+    .profile-pic { width:150px; height:150px; border-radius:50%; object-fit:cover; border:4px solid var(--color-accent); margin-bottom:15px; }
+    .profile-card-display h3 { margin-bottom:5px; font-size:1.5rem; }
+    .profile-card-display p { margin-bottom:15px; opacity:0.8; font-size:1rem; }
+    .profile-status { display:inline-block; padding:5px 15px; border-radius:20px; font-weight:bold; color:white; font-size:0.9rem; margin-bottom:20px; }
+    .status-aktif { background: var(--color-success); } .status-tidak-aktif { background: var(--color-danger); }
+    .profile-card-display hr { border:none; height:1px; background:rgba(255,255,255,0.1); margin:20px 0; }
+    .profile-info p { text-align:left; margin-bottom:10px; font-size:0.95rem; display:flex; }
+    .profile-info p strong { width:120px; display:inline-block; flex-shrink:0; opacity:0.7; }
+
+    @media (max-width:900px) { .profile-layout { grid-template-columns:1fr; } }
+
+    .accordion { width:100%; }
+    .accordion-item { background:var(--color-surface); border-radius:8px; margin-bottom:10px; box-shadow:0 2px 5px rgba(0,0,0,0.05); overflow:hidden; }
+    .accordion-header { display:flex; justify-content:space-between; align-items:center; padding:20px; cursor:pointer; background:var(--color-surface); transition:background 0.3s; }
+    .accordion-header:hover { background:var(--color-primary-dark); }
+    .accordion-header h3 { margin:0; font-size:1.2rem; color:var(--color-text-primary); }
+    .accordion-header-right { display:flex; align-items:center; gap:20px; }
+    .accordion-header-right span { font-weight:bold; color:var(--color-accent); font-size:0.9rem; }
+    .accordion-header::after { content:'▼'; font-size:0.8rem; transition:transform 0.3s ease; }
+    .accordion-item.active .accordion-header::after { transform:rotate(180deg); }
+    .accordion-content { max-height:0; overflow:hidden; transition:max-height 0.3s ease, padding 0.3s ease; padding:0 20px; background:var(--color-primary-dark); }
+    .accordion-item.active .accordion-content { max-height:500px; padding:20px; }
+    .accordion-content p { margin:0; font-size:0.95rem; line-height:1.6; }
+
+  </style>
+</head>
+<body>
+  <header>
+    <img src="Lambang_Universitas_Tanjungpura.png" alt="Logo UNTAN" />
+    <h1>Pusat Informasi Jurusan Sistem Informasi</h1>
+  </header>
+
+  <div class="container">
+    <nav>
+      <div class="nav-menus">
+        <h3>Menu Mahasiswa</h3>
+        <ul>
+          <li><a href="#" id="menu-beranda" class="active">🏠 Beranda</a></li>
+          <li><a href="#" id="menu-profil-mhs">👤 Profil Mahasiswa</a></li>
+        </ul>
+
+        <h3>Akademik</h3>
+        <ul>
+          <li><a href="#" id="menu-kurikulum">📚 Kurikulum & Jadwal</a></li>
+          <li><a href="#" id="menu-dosen">👨‍🏫 Daftar Dosen</a></li>
+          <li><a href="#" id="menu-layanan">✉️ Layanan Akademik</a></li>
+        </ul>
+
+        <h3>Info Kampus</h3>
+        <ul>
+          <li><a href="#" id="menu-profil-jurusan">🏛️ Profil Jurusan</a></li>
+          <li><a href="#" id="menu-kegiatan">🎉 Kegiatan & Showcase</a></li>
+        </ul>
+
+        <h3>Bantuan</h3>
+        <ul>
+          <li><a href="#" id="menu-faq">❓ FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-contact-box">
+        <h3>Tanya Seputar SISFO?</h3>
+        <form id="sidebar-kontak-form">
+            <div class="form-group">
+                <label for="sidebar-pertanyaan">Pertanyaan Anda:</label>
+                <textarea id="sidebar-pertanyaan" rows="4" placeholder="Ketik pertanyaan kamu di sini..."></textarea>
+            </div>
+            <button type="submit" class="btn">Kirim</button>
+        </form>
+      </div>
+    </nav>
+
+    <main>
+      <div id="content-area"></div>
+    </main>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 SISFO | Universitas Tanjungpura</p>
+    <p>Alamat: Jl. Prof. Dr. H. Hadari Nawawi, Pontianak, Kalimantan Barat</p>
+  </footer>
+
+  <script>
+    // ===== Data & State =====
+    let userProfile = {
+        nama: "Camie Waldrof",
+        nim: "H101901199",
+        email: "camieywald@student.untan.ac.id",
+        fakultas: "MIPA",
+        prodi: "Sistem Informasi",
+        angkatan: "2022",
+        status: "Aktif",
+        foto: "fotoprofilmhs.jpg"
+    };
+
+    const dataKurikulum = [
+      { id: 1, title: "Semester 1", sks: 21, matkul: "Pemrograman Komputer, Aljabar Linear, Manajemen Proses Bisnis, Manajemen Organisasi, Praktikum Pemrograman Komputer, Pengantar Teknologi dan Sistem Informasi." },
+      { id: 2, title: "Semester 2", sks: 21, matkul: "Algoritma dan Struktur Data, Perancangan UI/UX, Manajemen Hubungan Pelanggan, Desain dan Manajemen Jaringan." },
+      { id: 3, title: "Semester 3", sks: 24, matkul: "Manajemen Proyek SI, Manajemen Rantai Pasok, Kewarganegaraan, Kewirausahaan Teknologi Informasi, Pemrograman Web Dasar, Praktikum Pemrograman Web Dasar, Pemrograman Berorientasi Objek, Praktikum Pemrograman Berorientasi Objek." },
+      { id: 4, title: "Semester 4", sks: 24, matkul: "E-Bussiness, Multi Media, Kepemimpinan dan Seni Komunikasi." }
+    ];
+
+    const dataDosen = [
+        { nama: "Renny Puspita Sari,S.T., M.T", keahlian: "Ketua Jurusan Sistem Informasi", email: "rennypspt@untan.ac.id", foto: "bureni.jpg" },
+        { nama: "Ibnur Rusi,S.Kom., M.M", keahlian: "Sekretaris Jurusan Sistem Informasi", email: "ibnurrusi@untan.ac.id", foto: "pakibnur.jpg" },
+        { nama: "Nurul Mutiah,S.T., M.T", keahlian: "Manajemen Sistem Informasi", email: "nurulmth@untan.ac.id", foto: "bunurul.jpeg" },
+        { nama: "Dian Prawira,S.T., M.Eng", keahlian: "Pengembangan Perangkat Lunak", email: "dianprawira@untan.ac.id", foto: "pakdian.jpg" },
+        { nama: "Ilhamsyah,S.Si., M.Cs", keahlian: "Inteligensi Bisnis", email: "ilhamsyah@untan.ac.id", foto: "pakilham.jpg" },
+        { nama: "Syahru Rahmayuda,S.Kom., M.Kom", keahlian: "Intelejensi Bisnis", email: "syhrurhmyd@untan.ac.id", foto: "paksyahru.jpg" },
+        { nama: "Ferdy Febriyanto, .Kom., M.Kom", keahlian: "Pengembangan Perangkat Lunak", email: "ferdyfbrnt@untan.ac.id", foto: "pakferdy.jpg" }
+    ];
+
+    const dataKegiatan = [
+        { judul: "Finalis Top 5 National Business Plan", img: "https://via.placeholder.com/300x180.png?text=Prestasi", tag: "Prestasi" },
+        { judul: "Top 3 Champion Untan Startup Festival", img: "https://via.placeholder.com/300x180.png?text=Seminar", tag: "Prestasi" },
+        { judul: "juara 3 Statistics Essay Competition (SEC) Statistika Ria dan Festival Sains Data (Satria Data)", img: "https://via.placeholder.com/300x180.png?text=Kunjungan", tag: "Prestasi" },
+        { judul: "Internasional Credit Transfer (ICT) Grantee at Universiti Brunei Darussalam", img: "https://via.placeholder.com/300x180.png?text=Kunjungan", tag: "Prestasi" }
+    ];
+
+    const dataShowcase = [
+        { judul: "Sistem Informasi Monitoring Tugas Akhir (SIMTA)", img: "https://via.placeholder.com/300x180.png?text=Karya+A", tag: "Proyek Akhir" },
+        { judul: "Kelola Sampah dengan Aplikasi Smart Trash", img: "https://via.placeholder.com/300x180.png?text=Karya+B", tag: "PKM" }
+    ];
+
+    const dataLayanan = [
+        { judul: "Pedoman Akademik 2025", file: "#" },
+        { judul: "Template Laporan PKL", file: "#" },
+        { judul: "Form Pengajuan Surat Aktif", file: "#" }
+    ];
+
+    const dataFAQ = [
+        { q: "Bagaimana cara mengambil SKS?", a: "Pengisian SKS dilakukan melalui portal akademik pada jadwal yang telah ditentukan." },
+        { q: "Apa syarat untuk mengajukan PKL?", a: "Mahasiswa harus telah menyelesaikan minimal 140 SKS dan IPK di atas 2.85." }
+    ];
+
+    const contentArea = document.getElementById("content-area");
+
+    // ===== Utility & Render =====
+    function clearContent() { contentArea.innerHTML = ""; }
+
+    function createCard(title, text, tag, img, isClickable = false) {
+        let cardClass = isClickable ? "card card-clickable" : "card";
+        let tagHtml = tag ? `<span class="tag">${tag}</span>` : '';
+        let imgHtml = img ? `<img src="${img}" alt="${title}">` : '';
+        return `
+            <div class="${cardClass}">
+                ${imgHtml}
+                <h3>${title}</h3>
+                <p>${text}</p>
+                ${tagHtml}
+            </div>
+        `;
+    }
+
+    function renderBeranda() {
+      clearContent();
+      contentArea.innerHTML = `
+        <div id="beranda-hero">
+          <h1>Selamat Datang, ${userProfile.nama.split(' ')[0]}!</h1>
+          <p>Pusat kendali akademik terintegrasi SISFO Universitas Tanjungpura</p>
+        </div>
+
+        <div id="beranda-image-container"></div>
+
+        <h2>Akses Cepat (Quick Menu)</h2>
+        <div class="card-grid">
+          ${createCard("📚 Kurikulum & Jadwal", "Lihat daftar mata kuliah, SKS, dan jadwal Anda.", null, null, true)}
+          ${createCard("👨‍🏫 Daftar Dosen", "Cari informasi kontak dan keahlian dosen.", null, null, true)}
+          ${createCard("🎉 Kegiatan Kampus", "Lihat berita terbaru dan acara jurusan.", null, null, true)}
+          ${createCard("✉️ Layanan Akademik", "Ajukan surat dan download dokumen penting.", null, null, true)}
+        </div>
+      `;
+
+      const img = document.createElement("img");
+      img.src = "untanbanner.jpg";
+      img.alt = "Universitas Tanjungpura";
+      img.style.width = "100%";
+      img.style.height = "300px";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "10px";
+      img.style.marginBottom = "25px";
+
+      const imgContainer = document.getElementById("beranda-image-container");
+      if (imgContainer) imgContainer.appendChild(img);
+
+      const cards = contentArea.querySelectorAll('.card.card-clickable');
+      if (cards && cards.length >= 4) {
+        cards[0].addEventListener('click', () => renderPage('menu-kurikulum', renderKurikulum));
+        cards[1].addEventListener('click', () => renderPage('menu-dosen', renderDosen));
+        cards[2].addEventListener('click', () => renderPage('menu-kegiatan', renderKegiatan));
+        cards[3].addEventListener('click', () => renderPage('menu-layanan', renderLayanan));
+      }
+    }
+
+    function renderProfilMhs() {
+      clearContent();
+      contentArea.innerHTML = `
+        <h2>Profil Mahasiswa</h2>
+        <div class="profile-layout">
+
+          <div class="profile-card-display">
+            <img src="${userProfile.foto}" alt="Foto Profil" class="profile-pic" id="display-foto">
+            <h3 id="display-nama">${userProfile.nama}</h3>
+            <p id="display-nim">${userProfile.nim}</p>
+            <span class="profile-status" id="display-status">${userProfile.status}</span>
+            <hr>
+            <div class="profile-info">
+              <p><strong>Email:</strong> <span id="display-email">${userProfile.email}</span></p>
+              <p><strong>Fakultas:</strong> <span id="display-fakultas">${userProfile.fakultas}</span></p>
+              <p><strong>Prodi:</strong> <span id="display-prodi">${userProfile.prodi}</span></p>
+              <p><strong>Angkatan:</strong> <span id="display-angkatan">${userProfile.angkatan}</span></p>
+            </div>
+          </div>
+
+          <div class="form-box">
+            <h3>Edit Informasi Profil</h3>
+            <form id="profilForm">
+              <div class="form-group">
+                <label for="form-nama">Nama Mahasiswa:</label>
+                <input type="text" id="form-nama" value="${userProfile.nama}" required>
+              </div>
+              <div class="form-group">
+                <label for="form-nim">NIM:</label>
+                <input type="text" id="form-nim" value="${userProfile.nim}" required>
+              </div>
+              <div class="form-group">
+                <label for="form-email">Email:</label>
+                <input type="email" id="form-email" value="${userProfile.email}" required>
+              </div>
+              <div class="form-group">
+                <label for="form-angkatan">Angkatan:</label>
+                <input type="number" id="form-angkatan" value="${userProfile.angkatan}" required>
+              </div>
+              <div class="form-group">
+                <label for="form-status">Status Akademik:</label>
+                <select id="form-status">
+                  <option value="Aktif" ${userProfile.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                  <option value="Tidak Aktif" ${userProfile.status === 'Tidak Aktif' ? 'selected' : ''}>Tidak Aktif</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="form-fakultas">Fakultas:</label>
+                <input type="text" id="form-fakultas" value="${userProfile.fakultas}" disabled>
+              </div>
+              <div class="form-group">
+                <label for="form-prodi">Program Studi:</label>
+                <input type="text" id="form-prodi" value="${userProfile.prodi}" disabled>
+              </div>
+              <button type="submit" class="btn">Update Profil</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      updateStatusBadge();
+
+      const form = document.getElementById("profilForm");
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          userProfile.nama = document.getElementById('form-nama').value;
+          userProfile.nim = document.getElementById('form-nim').value;
+          userProfile.email = document.getElementById('form-email').value;
+          userProfile.angkatan = document.getElementById('form-angkatan').value;
+          userProfile.status = document.getElementById('form-status').value;
+
+          updateProfileDisplay();
+          alert("Profil berhasil diperbarui!");
+        });
+      }
+    }
+
+    function updateProfileDisplay() {
+      const fotoEl = document.getElementById('display-foto');
+      if (fotoEl) fotoEl.src = userProfile.foto;
+      const namaEl = document.getElementById('display-nama');
+      if (namaEl) namaEl.textContent = userProfile.nama;
+      const nimEl = document.getElementById('display-nim');
+      if (nimEl) nimEl.textContent = userProfile.nim;
+      const emailEl = document.getElementById('display-email');
+      if (emailEl) emailEl.textContent = userProfile.email;
+      const angkatanEl = document.getElementById('display-angkatan');
+      if (angkatanEl) angkatanEl.textContent = userProfile.angkatan;
+      const statusEl = document.getElementById('display-status');
+      if (statusEl) statusEl.textContent = userProfile.status;
+
+      if (document.getElementById('menu-beranda') && document.getElementById('menu-beranda').classList.contains('active')) {
+        const heroTitle = document.querySelector('#beranda-hero h1');
+        if (heroTitle) heroTitle.textContent = `Selamat Datang, ${userProfile.nama.split(' ')[0]}!`;
+      }
+
+      updateStatusBadge();
+    }
+
+    function updateStatusBadge() {
+      const statusEl = document.getElementById('display-status');
+      if (statusEl) {
+        if (userProfile.status === 'Aktif') statusEl.className = 'profile-status status-aktif';
+        else statusEl.className = 'profile-status status-tidak-aktif';
+      }
+    }
+
+    function renderKurikulum() {
+      clearContent();
+      contentArea.innerHTML = `
+        <h2>Kurikulum & Daftar Semester</h2>
+        <p>Klik pada semester untuk melihat detail mata kuliah.</p>
+
+        <div id="semester-accordion" class="accordion"></div>
+
+        <div class="form-box" id="form-tambah-semester" style="margin-top: 30px;">
+            <h3>Tambah Semester Baru (Manual)</h3>
+            <div class="form-group">
+                <label for="form-sem-title">Semester:</label>
+                <input type="text" id="form-sem-title" placeholder="contoh: Semester 5">
+            </div>
+            <div class="form-group">
+                <label for="form-sem-desc">Mata Kuliah (pisahkan dengan koma):</label>
+                <textarea id="form-sem-desc" rows="3" placeholder="contoh: Keamanan Informasi, Data Warehouse, ..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="form-sem-sks">Total SKS:</label>
+                <input type="number" id="form-sem-sks" placeholder="contoh: 22">
+            </div>
+            <button id="addMenu" class="btn">Tambah Semester</button>
+        </div>
+      `;
+
+      const accordionContainer = document.getElementById("semester-accordion");
+
+      function renderSatuSemester(menu) {
+          const item = document.createElement("div");
+          item.className = "accordion-item";
+
+          const matkulList = menu.matkul.split(',')
+                                     .map(m => `&bull; ${m.trim()}`)
+                                     .join('<br>');
+
+          item.innerHTML = `
+              <div class="accordion-header">
+                  <h3>${menu.title}</h3>
+                  <div class="accordion-header-right">
+                      <span>Total: ${menu.sks} SKS</span>
+                  </div>
+              </div>
+              <div class="accordion-content">
+                  <p><strong>Mata Kuliah:</strong><br>${matkulList}</p>
+              </div>
+          `;
+
+          const header = item.querySelector(".accordion-header");
+          header.addEventListener("click", () => {
+              document.querySelectorAll('#semester-accordion .accordion-item').forEach(otherItem => {
+                  if (otherItem !== item) otherItem.classList.remove('active');
+              });
+              item.classList.toggle('active');
+          });
+
+          accordionContainer.appendChild(item);
+      }
+
+      dataKurikulum.forEach(renderSatuSemester);
+
+      const addBtn = document.getElementById("addMenu");
+      if (addBtn) {
+        addBtn.addEventListener("click", () => {
+            const title = document.getElementById("form-sem-title").value.trim();
+            const desc = document.getElementById("form-sem-desc").value.trim();
+            const sksValue = document.getElementById("form-sem-sks").value.trim();
+
+            if (title && desc && sksValue) {
+                const newMenu = {
+                    id: dataKurikulum.length + 1,
+                    title,
+                    matkul: desc,
+                    sks: parseInt(sksValue) || 0
+                };
+                dataKurikulum.push(newMenu);
+                renderKurikulum();
+            } else {
+                alert("Tolong isi seluruh field!");
+            }
+        });
+      }
+    }
+
+    function renderDosen() {
+      clearContent();
+      contentArea.innerHTML = `
+        <h2>Daftar Dosen Jurusan</h2>
+        <div class="form-group">
+            <input type="text" id="filter-dosen" placeholder="🔍 Cari dosen berdasarkan nama atau keahlian...">
+        </div>
+        <div id="dosen-container" class="card-grid"></div>
+      `;
+
+      const container = document.getElementById("dosen-container");
+      dataDosen.forEach(dosen => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="profile-card">
+                <img src="${dosen.foto}" alt="${dosen.nama}">
+                <div>
+                    <h3>${dosen.nama}</h3>
+                    <p style="margin-bottom: 5px;">${dosen.email}</p>
+                    <span class="tag">${dosen.keahlian}</span>
+                </div>
+            </div>
+          `;
+          container.appendChild(card);
+      });
+
+      const filterInput = document.getElementById("filter-dosen");
+      if (filterInput) {
+        filterInput.addEventListener("keyup", (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll("#dosen-container .card").forEach(card => {
+                card.style.display = card.textContent.toLowerCase().includes(query) ? "block" : "none";
+            });
+        });
+      }
+    }
+
+    function renderLayanan() {
+      clearContent();
+      contentArea.innerHTML = `
+        <h2>Layanan Akademik</h2>
+        <div class="card-grid">
+            <div class="card">
+                <h3>Download Dokumen</h3>
+                ${dataLayanan.map(doc => `
+                    <div class="list-item">
+                        <strong>${doc.judul}</strong>
+                        <a href="${doc.file}" class="btn" download>Download</a>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div class="card">
+                <h3>Formulir Pengajuan Surat Online</h3>
+                <form id="form-layanan">
+                    <div class="form-group">
+                        <label for="jenis-surat">Jenis Surat:</label>
+                        <select id="jenis-surat" name="jenis-surat">
+                            <option value="aktif">Surat Keterangan Aktif Kuliah</option>
+                            <option value="izin">Surat Izin Penelitian</option>
+                            <option value="pkl">Surat Pengantar PKL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="keperluan">Keperluan:</label>
+                        <textarea id="keperluan" rows="3" placeholder="contoh: Untuk mendaftar beasiswa..."></textarea>
+                    </div>
+                    <button type="submit" class="btn">Ajukan Surat</button>
+                </form>
+            </div>
+        </div>
+      `;
+
+      const formLayanan = document.getElementById("form-layanan");
+      if (formLayanan) {
+        formLayanan.addEventListener("submit", (e) => {
+            e.preventDefault();
+            alert("Pengajuan surat berhasil! Silakan cek email kamu untuk konfirmasi.");
+            e.target.reset();
+        });
+      }
+    }
+
+    function renderProfilJurusan() {
+      clearContent();
+      contentArea.innerHTML = `
+        <h2>Profil Jurusan</h2>
+        <div class="card">
+            <h3>Visi</h3>
+            <p>Program Studi yang inovatif dan adaptif dalam mengembangkan keilmuan dan mengelola sistem informasi guna mendukung transformasi digitalisasi potensi kekayaan lokal.</p>
+            <h3>Misi</h3>
+            <ul>
+                <li>Mengembangkan dan mengimplementasikan program pendidikan di bidang sistem informasi yang inovatif dengan menyesuaikan perkembangan zaman.</li>
+                <li>Melaksanakan penelitian dalam bidang sistem informasi yang berfokus pada lingkungan tropis dan mampu berkompetisi secara nasional dan internasional.</li>
+                <li>Memberikan nilai dan kontribusi berupa kegiatan pengabdian dalam inovasi di bidang Sistem Informasi kepada pemerintah, industri, dan masyarakat.</li>
+                <li>Menjalin kemitraan dengan pemerintah, industri maupun institusi lain pada bidang sistem informasi untuk mendukung kegiatan Tridhatma Perguruan Tinggi.</li>
+            </ul>
+        </div>
+      `;
+    }
+
+    function renderKegiatan() {
+      clearContent();
+      contentArea.innerHTML = `
+        <h2>Kegiatan & Berita Jurusan</h2>
+        <div class="card-grid">
+            ${dataKegiatan.map(item => createCard(item.judul, "", item.tag, item.img)).join('')}
+        </div>
+
+        <h2 style="margin-top: 30px;">Showcase Karya Mahasiswa</h2>
+        <div class="card-grid">
+            ${dataShowcase.map(item => createCard(item.judul, "", item.tag, item.img)).join('')}
+        </div>
+      `;
+    }
+
+    function renderFAQ() {
+      clearContent();
+      contentArea.innerHTML = `
+        <h2>Pertanyaan Umum (FAQ)</h2>
+        <div class="card">
+            ${dataFAQ.map(item => `
+                <details style="margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">
+                    <summary style="font-weight: bold; cursor: pointer;">${item.q}</summary>
+                    <p style="margin-top: 5px;">${item.a}</p>
+                </details>
+            `).join('')}
+        </div>
+      `;
+    }
+
+    // ===== Navigation =====
+    function renderPage(menuId, renderFunction) {
+      document.querySelectorAll("nav ul li a").forEach(item => item.classList.remove("active"));
+      const el = document.getElementById(menuId);
+      if (el) el.classList.add("active");
+      renderFunction();
+    }
+
+    // Pasang event listener navigasi (pastikan elemen ada)
+    const navBindings = [
+      ["menu-beranda", renderBeranda],
+      ["menu-profil-mhs", renderProfilMhs],
+      ["menu-kurikulum", renderKurikulum],
+      ["menu-dosen", renderDosen],
+      ["menu-layanan", renderLayanan],
+      ["menu-profil-jurusan", renderProfilJurusan],
+      ["menu-kegiatan", renderKegiatan],
+      ["menu-faq", renderFAQ]
+    ];
+
+    navBindings.forEach(([id, fn]) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", (e) => { e.preventDefault(); renderPage(id, fn); });
+    });
+
+    document.getElementById("sidebar-kontak-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pertanyaan = document.getElementById("sidebar-pertanyaan").value;
+        if (pertanyaan.trim() === "") {
+            alert("Silakan ketik pertanyaan kamu.");
+            return;
+        }
+        alert("Pertanyaan kamu telah terkirim! Tim akademik SISFO akan segera merespons.");
+        e.target.reset();
+    });
+
+    // Render awal
+    renderBeranda();
+  </script>
+</body>
+</html>
